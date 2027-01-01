@@ -1,4 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using OrderManager.Api.Clients;
 using OrderManager.Api.Data;
 using OrderManager.Api.Models;
 
@@ -7,10 +10,17 @@ namespace OrderManager.Api.Services;
 public class OrderService
 {
     private readonly AppDbContext _context;
+    private readonly IInventoryClient _inventoryClient;
+    private readonly ILogger<OrderService> _logger;
 
-    public OrderService(AppDbContext context)
+    public OrderService(
+        AppDbContext context,
+        IInventoryClient inventoryClient,
+        ILogger<OrderService>? logger = null)
     {
         _context = context;
+        _inventoryClient = inventoryClient;
+        _logger = logger ?? NullLogger<OrderService>.Instance;
     }
 
     public async Task<List<Order>> GetAllOrdersAsync()
@@ -35,37 +45,61 @@ public class OrderService
         var customer = await _context.Customers.FindAsync(customerId)
             ?? throw new ArgumentException($"Customer {customerId} not found");
 
+        var resolvedItems = new List<(Product Product, int Quantity)>(items.Count);
+        foreach (var (productId, quantity) in items)
+        {
+            var product = await _context.Products.FindAsync(productId)
+                ?? throw new ArgumentException($"Product {productId} not found");
+            resolvedItems.Add((product, quantity));
+        }
+
         var order = new Order
         {
             CustomerId = customerId,
             ShippingAddress = $"{customer.Address}, {customer.City}, {customer.State} {customer.ZipCode}"
         };
 
-        foreach (var (productId, quantity) in items)
+        var reserved = new List<(int ProductId, int Quantity)>();
+        try
         {
-            var product = await _context.Products.FindAsync(productId)
-                ?? throw new ArgumentException($"Product {productId} not found");
-
-            var inventory = await _context.InventoryItems.FirstOrDefaultAsync(i => i.ProductId == productId)
-                ?? throw new InvalidOperationException($"No inventory record for product {productId}");
-
-            if (inventory.QuantityOnHand < quantity)
-                throw new InvalidOperationException($"Insufficient stock for {product.Name}. Available: {inventory.QuantityOnHand}");
-
-            inventory.QuantityOnHand -= quantity;
-
-            order.Items.Add(new OrderItem
+            foreach (var (product, quantity) in resolvedItems)
             {
-                ProductId = productId,
-                Quantity = quantity,
-                UnitPrice = product.Price
-            });
-        }
+                await _inventoryClient.ReserveAsync(product.Id, quantity);
+                reserved.Add((product.Id, quantity));
 
-        order.TotalAmount = order.Items.Sum(i => i.Quantity * i.UnitPrice);
-        _context.Orders.Add(order);
-        await _context.SaveChangesAsync();
-        return order;
+                order.Items.Add(new OrderItem
+                {
+                    ProductId = product.Id,
+                    Quantity = quantity,
+                    UnitPrice = product.Price
+                });
+            }
+
+            order.TotalAmount = order.Items.Sum(i => i.Quantity * i.UnitPrice);
+            _context.Orders.Add(order);
+            await _context.SaveChangesAsync();
+            return order;
+        }
+        catch
+        {
+            foreach (var (productId, quantity) in reserved)
+            {
+                try
+                {
+                    await _inventoryClient.ReleaseAsync(productId, quantity);
+                }
+                catch (Exception releaseEx)
+                {
+                    _logger.LogError(
+                        releaseEx,
+                        "Failed to compensate inventory reservation for product {ProductId} (quantity {Quantity})",
+                        productId,
+                        quantity);
+                }
+            }
+
+            throw;
+        }
     }
 
     public async Task<Order> UpdateOrderStatusAsync(int orderId, string status)

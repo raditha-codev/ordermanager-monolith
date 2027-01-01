@@ -1,0 +1,350 @@
+{
+  "consumer": {
+    "name": "OrderManager.Api"
+  },
+  "interactions": [
+    {
+      "description": "a request to get inventory for product 1",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "inventory exists for product 1 with quantity 50"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/inventory/1"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "id": 1,
+            "lastRestocked": "2027-01-01T00:00:00Z",
+            "productId": 1,
+            "quantityOnHand": 50,
+            "reorderLevel": 10,
+            "warehouseLocation": "A-01"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json; charset=utf-8"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.lastRestocked": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.quantityOnHand": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.reorderLevel": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.warehouseLocation": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request to get inventory for unknown product 999",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no inventory exists for product 999"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/inventory/999"
+      },
+      "response": {
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request to release 5 units of product 1",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "inventory exists for product 1 with quantity 45"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "productId": 1,
+            "quantity": 5
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json; charset=utf-8"
+          ]
+        },
+        "method": "POST",
+        "path": "/api/inventory/release"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "id": 1,
+            "lastRestocked": "2027-01-01T00:00:00Z",
+            "productId": 1,
+            "quantityOnHand": 50,
+            "reorderLevel": 10,
+            "warehouseLocation": "A-01"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json; charset=utf-8"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.lastRestocked": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.quantityOnHand": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.reorderLevel": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.warehouseLocation": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request to reserve 5 units of product 1",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "inventory exists for product 1 with quantity 50"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "productId": 1,
+            "quantity": 5
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json; charset=utf-8"
+          ]
+        },
+        "method": "POST",
+        "path": "/api/inventory/reserve"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "id": 1,
+            "lastRestocked": "2027-01-01T00:00:00Z",
+            "productId": 1,
+            "quantityOnHand": 45,
+            "reorderLevel": 10,
+            "warehouseLocation": "A-01"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json; charset=utf-8"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.lastRestocked": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.quantityOnHand": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.reorderLevel": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.warehouseLocation": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request to reserve 999 units of product 1 exceeding stock",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "inventory exists for product 1 with quantity 50"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "productId": 1,
+            "quantity": 999
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json; charset=utf-8"
+          ]
+        },
+        "method": "POST",
+        "path": "/api/inventory/reserve"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "error": "Insufficient stock for product 1."
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json; charset=utf-8"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.error": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 409
+      },
+      "type": "Synchronous/HTTP"
+    }
+  ],
+  "metadata": {
+    "pactRust": {
+      "ffi": "0.4.23",
+      "models": "1.2.5"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "InventoryService"
+  }
+}
