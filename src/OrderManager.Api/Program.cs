@@ -9,9 +9,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=ordermanager.db"));
 
 builder.Services.AddInventoryClient(builder.Configuration);
+builder.Services.AddProductClient(builder.Configuration);
 
 builder.Services.AddScoped<OrderService>();
-builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<CustomerService>();
 
 builder.Services.AddControllers().AddJsonOptions(options =>
