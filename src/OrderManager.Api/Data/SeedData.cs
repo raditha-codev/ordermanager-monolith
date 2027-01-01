@@ -75,7 +75,6 @@ public static class SeedData
                     DROP TABLE "OrderItems";
                     ALTER TABLE "OrderItems_new" RENAME TO "OrderItems";
                     CREATE INDEX "IX_OrderItems_OrderId" ON "OrderItems" ("OrderId");
-                    DROP TABLE IF EXISTS "Products";
                     """;
                 migrateCmd.ExecuteNonQuery();
                 tx.Commit();

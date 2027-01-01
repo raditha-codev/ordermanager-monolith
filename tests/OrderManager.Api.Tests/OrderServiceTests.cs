@@ -240,11 +240,19 @@ public class OrderServiceTests
                     );
                     INSERT INTO "Customers" ("Id", "Name", "Email", "Phone", "Address", "City", "State", "ZipCode", "CreatedAt")
                     VALUES (1, 'Acme Corp', 'orders@acme.com', '555-0100', '123 Main St', 'Springfield', 'IL', '62701', '2027-01-01T00:00:00Z');
+                    INSERT INTO "Products" ("Id", "Name", "Description", "Category", "Price", "Sku", "CreatedAt")
+                    VALUES (1, 'Legacy Widget', 'Unmigrated local product', 'Widgets', 9.99, 'LEG-001', '2027-01-01T00:00:00Z');
                     """);
             }
 
             using var context = new AppDbContext(options);
             SeedData.Initialize(context);
+
+            var legacyProductCount = context.Database
+                .SqlQueryRaw<int>("SELECT COUNT(*) AS Value FROM \"Products\"")
+                .AsEnumerable()
+                .Single();
+            Assert.Equal(1, legacyProductCount);
 
             var productClient = new Mock<IProductClient>();
             productClient
