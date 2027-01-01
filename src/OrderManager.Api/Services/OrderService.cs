@@ -11,15 +11,18 @@ public class OrderService
 {
     private readonly AppDbContext _context;
     private readonly IInventoryClient _inventoryClient;
+    private readonly IProductClient _productClient;
     private readonly ILogger<OrderService> _logger;
 
     public OrderService(
         AppDbContext context,
         IInventoryClient inventoryClient,
+        IProductClient productClient,
         ILogger<OrderService>? logger = null)
     {
         _context = context;
         _inventoryClient = inventoryClient;
+        _productClient = productClient;
         _logger = logger ?? NullLogger<OrderService>.Instance;
     }
 
@@ -27,7 +30,7 @@ public class OrderService
     {
         return await _context.Orders
             .Include(o => o.Customer)
-            .Include(o => o.Items).ThenInclude(i => i.Product)
+            .Include(o => o.Items)
             .OrderByDescending(o => o.OrderDate)
             .ToListAsync();
     }
@@ -36,7 +39,7 @@ public class OrderService
     {
         return await _context.Orders
             .Include(o => o.Customer)
-            .Include(o => o.Items).ThenInclude(i => i.Product)
+            .Include(o => o.Items)
             .FirstOrDefaultAsync(o => o.Id == id);
     }
 
@@ -45,10 +48,10 @@ public class OrderService
         var customer = await _context.Customers.FindAsync(customerId)
             ?? throw new ArgumentException($"Customer {customerId} not found");
 
-        var resolvedItems = new List<(Product Product, int Quantity)>(items.Count);
+        var resolvedItems = new List<(ProductDto Product, int Quantity)>(items.Count);
         foreach (var (productId, quantity) in items)
         {
-            var product = await _context.Products.FindAsync(productId)
+            var product = await _productClient.GetByIdAsync(productId)
                 ?? throw new ArgumentException($"Product {productId} not found");
             resolvedItems.Add((product, quantity));
         }

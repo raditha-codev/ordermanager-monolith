@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 
 interface InventoryItem {
   id: number;
@@ -42,7 +42,7 @@ export class InventoryListComponent implements OnInit {
   ngOnInit() {
     forkJoin({
       inventory: this.http.get<InventoryItem[]>('/api/inventory'),
-      products: this.http.get<ProductSummary[]>('/api/products')
+      products: this.http.get<ProductSummary[]>('/api/products').pipe(catchError(() => of([])))
     }).subscribe(({ inventory, products }) => {
       this.productNames = new Map(products.map(p => [p.id, p.name]));
       this.items = inventory;
