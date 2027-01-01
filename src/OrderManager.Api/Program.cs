@@ -8,11 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=ordermanager.db"));
 
-builder.Services.AddHttpClient<IInventoryClient, InventoryClient>(client =>
-{
-    var inventoryBaseUrl = builder.Configuration["Services:Inventory"] ?? "http://inventory-service";
-    client.BaseAddress = new Uri(inventoryBaseUrl);
-}).AddStandardResilienceHandler();
+builder.Services.AddInventoryClient(builder.Configuration);
 
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<ProductService>();
